@@ -1,7 +1,12 @@
 import "./App.css";
+import Product from "./components/Products";
 
 function App() {
-  return <>{/* acá renderizar el componente Products.jsx */}</>;
+  return(
+    <div>
+      <Product />
+    </div>
+  )
 }
 
 export default App;

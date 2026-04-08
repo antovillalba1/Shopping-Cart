@@ -2,33 +2,45 @@ import { allProducts } from "../data/products";
 import ProductCard from "./ProductCard";
 import { useState } from "react";
 
-const Products = () => {
+const product = () => {
   const [cart, setCart] = useState([]);
   // añadir un estado para los mensajes
   const [message, setMessage] = useState("");
 
   // lógica para agregar productos
   const addToCart = (product) => {
-    // validamos que no se agregue el mismo producto dos veces
+    if (!product.isAvailable) {
+      setMessage("Producto no disponible");
+      return;
+    }
+  
+
+    //evitar duplicados
     const exists = cart.find((el) => el.code === product.code);
 
-    if (exists) {
-      // añadir un mensaje de "producto ya existente"
+    if(exists){
+      setMessage("El producto ya esta en el carrito");
       return;
     }
 
     setCart([...cart, product]);
-    // añadir un mensaje de "agregado con éxito"
+    setMessage("Producto agregado con éxito");
   };
 
   // lógica para eliminar un producto de cart
-  const removeProduct = (code) => {
+  const removeproduct = (code) => {
     const newCart = cart.filter((item) => item.code !== code);
+    setCart(newCart);
+    setMessage("Producto eliminado");
     // el nuevo array tiene todos los productos que ya tenía menos el que queremos
     // eliminar
+  };
 
-    setCart(newCart);
-    // añadir un mensaje de "eliminación con éxito"
+  const total = cart.reduce((acc, item) => acc + item.price, 0);
+
+  const handleBuy = () => {
+    setCart([]);
+    setMessage("Compra realizada");
   };
 
   return (
@@ -42,23 +54,25 @@ const Products = () => {
 
       <section>
         <h2>Carrito</h2>
+        <p>{message}</p>
         {
           <ul>
-            {/* completar el map y agregar etiqueta <li></li> que incluya nombre y precio
-            del producto y el botón de eliminar */}
-            {cart.map()}
-            <button onClick={() => removeProduct(item.code)}>
-              Eliminar producto
-            </button>
+            {cart.map((item) => (
+              <li key={item.code}>
+                {item.name} - ${item.price}
+                <button onClick={() => removeproduct(item.code)}>
+                  Eliminar producto
+                </button>
+                </li>
+            ))}
           </ul>
         }
-        <h3>Total:</h3>
-        {/* mostrar el monto total, suma de todos los productos en cart */}
-        <button>Comprar</button>
-        {/* crear la función que limpie el estado de cart y asociarla al botón */}
+        <h3>Total: ${total}</h3>
+    
+        <button onClick={handleBuy}>Comprar </button>
       </section>
     </div>
   );
 };
 
-export default Products;
+export default product;
